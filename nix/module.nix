@@ -27,9 +27,14 @@ in
           type = types.str;
           description = "Repo URL for the Tailscale policy";
         };
+        repo-origin = mkOption {
+          type = types.str;
+          description = "Repo URL for cloning/pushing";
+        };
         repo-location = mkOption {
           type = types.str;
-          description = "Repo location to perform git operations against";
+          description = "Repo storage location";
+          default = "/var/lib/tailpolicy/policy";
         };
         hostname = mkOption {
           type = types.str;
@@ -39,7 +44,7 @@ in
         data-dir = mkOption {
           type = types.str;
           description = "tsnet data directory";
-          default = ".tsnet";
+          default = "/var/lib/tailpolicy/tsnet";
 
         };
         auth-key = mkOption {

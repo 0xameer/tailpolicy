@@ -1,6 +1,7 @@
 package main
 
 import (
+	_ "embed"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -16,6 +17,15 @@ import (
 	"go.jolheiser.com/tailroute"
 )
 
+var (
+	//go:embed static/prism.js
+	prismJS []byte
+	//go:embed static/prism.css
+	prismCSS []byte
+	//go:embed static/ctp.css
+	ctpCSS []byte
+)
+
 func maine() error {
 	args, fs := Flags()
 	if err := fs.Parse(os.Args[1:]); err != nil {
@@ -29,6 +39,18 @@ func maine() error {
 	mux.HandleFunc("/", Index(args.RepoUrl, args.RepoLocation))
 	mux.HandleFunc("/preview", preview(args.RepoUrl))
 	mux.HandleFunc("/tailwind.css", static.TailwindHandler)
+	mux.HandleFunc("/prism.js", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/javascript")
+		w.Write(prismJS)
+	})
+	mux.HandleFunc("/prism.css", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css")
+		w.Write(prismCSS)
+	})
+	mux.HandleFunc("/ctp.css", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css")
+		w.Write(ctpCSS)
+	})
 	r := tailroute.Router{
 		Tailnet: mux,
 	}
@@ -38,7 +60,7 @@ func maine() error {
 			return err
 		}
 		if _, err := git.PlainClone(args.RepoLocation, false, &git.CloneOptions{
-			URL: args.RepoUrl,
+			URL: args.RepoOrigin,
 		}); err != nil {
 			return err
 		}
