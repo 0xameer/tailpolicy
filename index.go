@@ -78,7 +78,7 @@ func Index(repoURL, repoLocation string) http.HandlerFunc {
 				if err := repo.Push(&git.PushOptions{}); err != nil {
 					return err
 				}
-				http.Redirect(w, r, "/", http.StatusSeeOther)
+				w.Write([]byte(formContent))
 				return nil
 			default:
 				return errors.New("method not allowed")

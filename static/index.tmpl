@@ -11,29 +11,31 @@
 </head>
 
 <body class="latte dark:mocha bg-base/50 dark:bg-base/95 text-text">
-  <form method="POST">
-    <div class="flex h-screen">
-      <div class="flex-1 flex flex-col p-4">
-        <h2 class="text-2xl font-bold mb-4">Jsonnet</h2>
-        <textarea id="input" name="content" class="bg-base dark:bg-base/50 flex-1 p-2 border rounded">{{ .content
-          }}</textarea>
-      </div>
-      <div class="flex-1 flex flex-col p-4">
-        <h2 class="text-2xl font-bold mb-4">Policy</h2>
-        <pre class="bg-base dark:bg-base/50 flex-1 p-2 border rounded"><code id="output" class="language-json5"></code>
-        </pre>
-      </div>
+  <div class="flex h-screen">
+    <div class="flex-1 flex flex-col p-4">
+      <h2 class="text-2xl font-bold mb-4">Jsonnet <button id="save" class="text-sm p-1 border rounded bg-base dark:bg-base/50 hover:not-disabled:bg-base/90 dark:hover:not-disabled:bg-surface0 disabled:text-subtext0 disabled:border-overlay0 disabled:bg-base/50 disabled:text-surface0" disabled>Save ACL</button></h2>
+      <textarea id="input" name="content" class="bg-base dark:bg-base/50 flex-1 p-2 border rounded">{{ .content
+        }}</textarea>
     </div>
-    <button type="submit">Save ACL</button>
-  </form>
+    <div class="flex-1 flex flex-col p-4">
+      <h2 class="text-2xl font-bold mb-4">Policy</h2>
+      <pre class="bg-base dark:bg-base/50 flex-1 p-2 border rounded"><code id="output" class="language-json5"></code>
+      </pre>
+    </div>
+  </div>
 
   <script src="/prism.js" data-manual></script>
   <script>
     const $inputText = document.getElementById('input');
     const $outputText = document.getElementById('output');
+    const $saveButton = document.getElementById('save');
+    let content = "{{ .content }}";
 
-    $inputText.addEventListener("input", convert);
-    $inputText.addEventListener("keydown", function (event) {
+    $inputText.addEventListener("input", () => {
+      convert();
+      $saveButton.disabled = $inputText.value === content;
+    });
+    $inputText.addEventListener("keydown", (event) => {
       if (event.keyCode == 9) {
         event.preventDefault();
         const start = this.selectionStart;
@@ -41,6 +43,20 @@
         this.value = this.value.substring(0, start) + "  " + this.value.substring(end);
         this.selectionStart = this.selectionEnd = start + 2;
       }
+    });
+    $saveButton.addEventListener("click", () => {
+      const form = new FormData();
+      form.append("content", $inputText.value);
+      fetch('/', {
+        method: 'POST',
+        body: form,
+      })
+      .then(response => response.text())
+      .then(data => {
+        $inputText.value = data;
+        content = data;
+        $saveButton.disabled = true;
+      });
     });
 
     if ($inputText.value !== "") convert();
